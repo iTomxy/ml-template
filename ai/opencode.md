@@ -30,16 +30,15 @@ mirrored under `~/.local/share/opencode/`, and only `auth.json` is shared:
 
 ```
 ~/.local/share/opencode/
-├── auth.json                    # the single login, shared by every project
-├── home/tom/codes/pointcept/    # the project /home/tom/codes/pointcept/
-│   └── opencode/                # its data directory
-│       ├── auth.json            # -> the shared auth.json above
-│       ├── opencode.db
-│       ├── log/
-│       ├── bin/
-│       └── project/
-└── project/open-points/
-    └── opencode/
+├── auth.json                               # the single login, shared by every project
+└── sessions/                               # the project /home/tom/codes/pointcept/
+    ├── home/tom/codes/pointcept/opencode/  # its data directory
+    │   ├── auth.json                       # -> the shared auth.json above
+    │   ├── opencode.db
+    │   ├── log/
+    │   ├── bin/
+    │   └── project/
+    └── sessions/project/open-points/opencode/
         └── ...
 ```
 

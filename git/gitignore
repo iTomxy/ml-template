@@ -293,3 +293,6 @@ events.out.tfevents.*
 *.e[0-9]*
 *.o[0-9]*
 
+# font
+*.[ot]tf
+*.sfd

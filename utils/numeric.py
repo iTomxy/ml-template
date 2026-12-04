@@ -1,4 +1,4 @@
-import math
+import math, io
 import numpy as np
 import torch
 import torch.distributed as dist
@@ -285,3 +285,65 @@ def np_smallest_dtype(arr, return_dtype=False):
             return d_type if return_dtype else arr.astype(d_type)
 
     raise ValueError('Could not find a dtype for the array.')
+
+
+def np_compressed_size(array, order):
+    """Size of a NumPy array when saved as a compressed NPZ file, in bytes.
+    array: numpy.ndarray
+    order: in {C, F}
+    """
+    order = order.upper()
+    assert order in {"C", "F"}, f"`order` must be 'C' or 'F', got {order}"
+    with io.BytesIO() as buffer:
+        np.savez_compressed(buffer, data=np.asarray(array, order=order))
+        return buffer.tell()
+
+
+def np_best_compression_order(
+    array: np.ndarray,
+    *,
+    min_nbytes: int = 1,
+    min_saving_bytes: int = 1,
+    min_saving_ratio: float = 0,
+    return_order: bool = False,
+):
+    """Choose numpy.ndarray order (C or F) so it is smaller when compressed in npz.
+    Args:
+        array: numpy.ndarray
+        min_nbytes: int = 1, if the array is smaller than this, don't change its order.
+        min_saving_bytes: int = 1, if the new order saves fewer bytes than this, don't change it.
+        min_saving_ratio: float = 0, if the new order saves fewer bytes than this fraction of the original size, don't change it.
+        return_order: bool = False, if True, return the order ('C' or 'F'); if False, return the re-ordered array.
+    """
+    if array.dtype.hasobject:
+        raise TypeError("Object arrays are not supported")
+
+    current = (
+        "F"
+        if array.flags.f_contiguous and not array.flags.c_contiguous
+        else "C"
+    )
+
+    def _result(order):
+        return order if return_order else np.asarray(array, order=order)
+
+    # Includes scalars, 1-D arrays, empty arrays, and shapes like (N, 1).
+    if (
+        sum(length > 1 for length in array.shape) < 2
+        or array.nbytes < min_nbytes
+    ):
+        return _result(current)
+
+    other = "F" if current == "C" else "C"
+    current_size = np_compressed_size(array, current)
+    other_size = np_compressed_size(array, other)
+    saving = current_size - other_size
+
+    if (
+        saving > 0
+        and saving >= min_saving_bytes
+        and saving / current_size >= min_saving_ratio
+    ):
+        return _result(other)
+
+    return _result(current)

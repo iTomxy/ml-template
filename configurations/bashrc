@@ -1,10 +1,11 @@
 # .bashrc
 
 alias rm='rm -i'
-alias cp='cp -i'
-alias mv='mv -i'
-alias what='ps aux | grep `whoami`'
-alias akill='pkill -u `whoami`'
+# alias cp='cp -i'
+# alias mv='mv -i'
+alias what='ps aux | grep $(whoami)'
+alias akill='pkill -u $(whoami)'
+alias freeport='python3 -c "import socket; s=socket.socket(); s.bind((\"\", 0)); print(s.getsockname()[1]); s.close()"'
 # PBS
 alias rmpbs='rm *.[eo][0-9]*'
 # TensorBoard
@@ -13,6 +14,8 @@ alias tb='tensorboard --bind_all --logdir'
 alias jlab='jupyter lab --ip=0.0.0.0 --no-browser'
 # MatLab
 alias mlrun='matlab -nodesktop -nosplash -r'
+# git
+alias groot='cd "$(git rev-parse --show-toplevel 2>/dev/null || echo .)"'
 
 # command line prompt
 ip=$(ifconfig | grep "inet addr" | grep -v "127.0.0.1" | awk '{print $2}' | sed "s/^addr://")
@@ -24,3 +27,11 @@ PS1="\u@\h \[\033[38;2;255;163;26m\]\w\[\e[0m\]\n\$ "
 
 # var
 export EMAIL=itom@tomix.org
+
+add_path() {
+    # Usage: add_path /path/to/add/to/PATH
+    local new_path="$1"
+    if [[ -d "$new_path" ]] && [[ ":$PATH:" != *":$new_path:"* ]]; then
+        export PATH="${new_path}${PATH:+:${PATH}}"
+    fi
+}
