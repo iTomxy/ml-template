@@ -390,8 +390,17 @@ class MPExecutor:
     def __del__(self):
         self.join()
 
-    def __call__(self, f, *args, **kwargs):
+    def __call__(self, f, *args, _mpexe_direct=False, **kwargs):
+        """Run f with arguments *args and **kwargs.
+        Args:
+            f: The function to run.
+            *args: Arguments for the function.
+            _mpexe_direct: bool = False. If True, run the function directly in the current process.
+            **kwargs: Keyword arguments for the function.
+        """
         assert callable(f)
+        if _mpexe_direct:
+            return f(*args, **kwargs)
         p = mp.Process(target=self._wrapper, args=(f, self._error_queue, *args), kwargs=kwargs)
         p.start()
         self.p_list.append(p)

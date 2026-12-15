@@ -266,6 +266,182 @@ def vis_pc_gray(points, norm_gray, c_high=(0, 0, 0), c_low=(255, 255, 255), wind
     vis_pc(points, colors, window_name)
 
 
+def vis_pc_pv(points, colors=None, alpha=None, alpha_threshold=-1, point_size=5.0, window_name="PyVista"):
+    """Visualise one point cloud with PyVista and true point-wise opacity.
+
+    Args:
+        points: (int|float)[n, 3], coordinates.
+        colors: float[n, 3] = None, normalised RGB, clipped to [0, 1].
+            None uses uniform gray (0.5, 0.5, 0.5).
+        window_name: str = "PyVista", window title.
+        alpha: float|float[n]|float[n, 1] = None, opacity, clipped to [0, 1].
+            None means fully opaque; 0 is invisible and 1 is opaque.
+        alpha_threshold: float = -1, disables filtering when -1. Otherwise
+            must be in [0, 1]; only points with alpha > this value are shown.
+        point_size: float = 5.0, positive point size in screen units.
+
+    Empty clouds, including those emptied by filtering, return without opening
+    a window. Invalid shapes or non-finite values raise ValueError. Inputs are
+    not modified.
+    """
+    import pyvista as pv
+
+    points = np.asarray(points, dtype=float)
+    if points.ndim != 2 or points.shape[1] != 3:
+        raise ValueError("Points must have shape [n, 3], got {}".format(points.shape))
+    if not np.isfinite(points).all():
+        raise ValueError("Points must contain only finite coordinates")
+
+    n_points = points.shape[0]
+    if colors is None:
+        colors = np.full((n_points, 3), 0.5, dtype=np.float32)
+    else:
+        colors = np.asarray(colors, dtype=np.float32)
+        if colors.shape != points.shape:
+            raise ValueError("Colors must have shape {}, got {}".format(points.shape, colors.shape))
+        if not np.isfinite(colors).all():
+            raise ValueError("Colors must contain only finite values")
+        colors = np.clip(colors, 0, 1)
+
+    alpha = np.asarray(1.0 if alpha is None else alpha, dtype=np.float32)
+    if alpha.ndim == 0:
+        alpha = np.full(n_points, alpha.item(), dtype=np.float32)
+    elif alpha.shape == (n_points,) or alpha.shape == (n_points, 1):
+        alpha = alpha.reshape(n_points)
+    else:
+        raise ValueError("Alpha must be a scalar or have shape [n] or [n, 1], got {}".format(alpha.shape))
+    if not np.isfinite(alpha).all():
+        raise ValueError("Alpha must contain only finite values")
+    alpha = np.clip(alpha, 0, 1)
+
+    alpha_threshold = float(alpha_threshold)
+    if alpha_threshold != -1 and not 0 <= alpha_threshold <= 1:
+        raise ValueError("Alpha threshold must be -1 or within [0, 1]")
+    point_size = float(point_size)
+    if not np.isfinite(point_size) or point_size <= 0:
+        raise ValueError("Point size must be finite and positive")
+
+    if alpha_threshold >= 0:
+        mask = alpha > alpha_threshold
+        points, colors, alpha = points[mask], colors[mask], alpha[mask]
+    if points.shape[0] == 0:
+        return
+
+    # Keep RGB independent of alpha: the fourth channel controls transparency.
+    rgba = np.rint(np.column_stack((colors, alpha)) * 255).astype(np.uint8)
+
+    plotter = pv.Plotter(title=window_name)
+    try:
+        plotter.add_points(
+            points, scalars=rgba, rgb=True, point_size=point_size,
+            lighting=False, show_scalar_bar=False,
+        )
+        plotter.show(auto_close=False)
+    finally:
+        plotter.close()
+
+
+def vis_pc_label_pv(
+    points, label, n_classes=0, palette=None, alpha=None, alpha_threshold=-1,
+    point_size=5.0, window_name="PyVista",
+):
+    """Visualise a labelled point cloud with PyVista and true opacity.
+
+    Args:
+        points: (int|float)[n, 3], coordinates.
+        label: int[n], non-negative class IDs.
+        n_classes: int = 0, inferred from label when less than 1.
+        palette: int[m, 3] = None, RGB values in [0, 255], m >= n_classes.
+            None uses get_palette.
+        alpha: float|float[n]|float[n, 1] = None, opacity, clipped to [0, 1].
+            None means fully opaque.
+        alpha_threshold: float = -1, disables filtering when -1. Otherwise
+            must be in [0, 1]; only points with alpha > this value are shown.
+        point_size: float = 5.0, positive point size in screen units.
+        window_name: str = "PyVista", window title.
+
+    Colour mapping is independent of alpha. Rendering, alpha validation and
+    filtering are handled by vis_pc_pv. Inputs are not modified.
+    """
+    points = np.asarray(points)
+    if points.ndim != 2 or points.shape[1] != 3:
+        raise ValueError("Points must have shape [n, 3], got {}".format(points.shape))
+    label = np.asarray(label)
+    if label.shape != (points.shape[0],):
+        raise ValueError("Label must have shape [n], got {}".format(label.shape))
+    if label.size and (not np.issubdtype(label.dtype, np.integer) or np.any(label < 0)):
+        raise ValueError("Label must contain non-negative integer class IDs")
+    if not isinstance(n_classes, (int, np.integer)):
+        raise ValueError("Number of classes must be an integer")
+    if n_classes < 1:
+        n_classes = int(label.max()) + 1 if label.size else 0
+    if label.size and label.max() >= n_classes:
+        raise ValueError("Label contains a class ID outside [0, n_classes)")
+
+    if palette is None:
+        palette = np.asarray(get_palette(n_classes, False), dtype=np.float32).reshape(n_classes, 3)
+    else:
+        palette = np.asarray(palette, dtype=np.float32)
+    if palette.ndim != 2 or palette.shape[1] != 3 or palette.shape[0] < n_classes:
+        raise ValueError("Palette must have shape [m, 3] with m >= n_classes, got {}".format(palette.shape))
+    if not np.isfinite(palette).all() or np.any((palette < 0) | (palette > 255)):
+        raise ValueError("Palette RGB values must be finite and within [0, 255]")
+    colors = palette[label.astype(np.intp)] / 255
+
+    vis_pc_pv(
+        points, colors, alpha=alpha, alpha_threshold=alpha_threshold,
+        point_size=point_size, window_name=window_name,
+    )
+
+
+def vis_pc_gray_pv(
+    points, norm_gray, c_high=(0, 0, 0), c_low=(255, 255, 255),
+    alpha=None, alpha_threshold=-1, point_size=5.0, window_name="PyVista",
+):
+    """Visualise point intensities with PyVista and true opacity.
+
+    Args:
+        points: (int|float)[n, 3], coordinates.
+        norm_gray: float[n], normalised intensity, clipped to [0, 1].
+        c_high: int[3] = (0, 0, 0), RGB at intensity 1, in [0, 255].
+        c_low: int[3] = (255, 255, 255), RGB at intensity 0, in [0, 255].
+        alpha: float|float[n]|float[n, 1] = None, opacity, clipped to [0, 1].
+            None means fully opaque.
+        alpha_threshold: float = -1, disables filtering when -1. Otherwise
+            must be in [0, 1]; only points with alpha > this value are shown.
+        point_size: float = 5.0, positive point size in screen units.
+        window_name: str = "PyVista", window title.
+
+    Colours interpolate linearly from c_low to c_high, independently of alpha.
+    Rendering, alpha validation and filtering are handled by vis_pc_pv. Inputs
+    are not modified.
+    """
+    points = np.asarray(points)
+    if points.ndim != 2 or points.shape[1] != 3:
+        raise ValueError("Points must have shape [n, 3], got {}".format(points.shape))
+    norm_gray = np.asarray(norm_gray, dtype=np.float32)
+    if norm_gray.shape != (points.shape[0],):
+        raise ValueError("Intensity must have shape [n], got {}".format(norm_gray.shape))
+    if not np.isfinite(norm_gray).all():
+        raise ValueError("Intensity must contain only finite values")
+    c_high = np.asarray(c_high, dtype=np.float32)
+    c_low = np.asarray(c_low, dtype=np.float32)
+    for name, color in (("c_high", c_high), ("c_low", c_low)):
+        if color.shape != (3,):
+            raise ValueError("{} must have shape [3], got {}".format(name, color.shape))
+        if not np.isfinite(color).all() or np.any((color < 0) | (color > 255)):
+            raise ValueError("{} RGB values must be finite and within [0, 255]".format(name))
+    if np.array_equal(c_high, c_low):
+        raise ValueError("c_high and c_low must be different colours")
+    norm_gray = np.clip(norm_gray, 0, 1)[:, np.newaxis]
+    colors = (c_low + norm_gray * (c_high - c_low)) / 255
+
+    vis_pc_pv(
+        points, colors, alpha=alpha, alpha_threshold=alpha_threshold,
+        point_size=point_size, window_name=window_name,
+    )
+
+
 def vis_voxgrid_label(
     voxgrid, vol_cmap="bone", opacity=[0, 0.05, 0.06, 0.07, 0.08], clim=[200, 1500], scalar_bar=False,
     label=None, n_classes=0, palette=None, ignore_ids=[],
