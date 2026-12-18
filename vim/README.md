@@ -24,34 +24,34 @@ Dependencies:
 - git
 - [ripgrep](https://github.com/burntsushi/ripgrep) (`rg`)
 - node, npm
-- Nerd Font (for default dir.lua)
+- Nerd Font (for icons used in the explorer from Snacks.nvim)
   - windows: `winget install --id DEVCOM.JetBrainsMonoNerdFont -e`,
   and change the default font of terminal to "JetBrainsMono Nerd Font"
   (Ctrl + , -> Defaults -> Text -> Font).
+  - vscode connecting to linux:
+  Install the font with
+    ```shell
+    mkdir -p ~/.local/share/fonts
+    curl -fL https://github.com/ryanoasis/nerd-fonts/releases/latest/download/JetBrainsMono.tar.xz \
+      | tar -xJ -C ~/.local/share/fonts
+    fc-cache -f
+    ```
+    Then config VS Code: Ctrl+, -> terminal.integrated.fontFamily set to `JetBrainsMono Nerd Font`.
 - `fd`: for fast file finding (used in snacks explorer)
   - windows: `winget install --id sharkdp.fd -e`
+  - linux:
+    ```shell
+    tmp=$(mktemp -d)
+    curl -fL https://github.com/sharkdp/fd/releases/download/v10.5.2/fd-v10.5.2-x86_64-unknown-linux-gnu.tar.gz \
+      | tar -xz -C "$tmp"
 
-## Opening a folder
-
-Run `nvim <folder>` to use that folder as Neovim's working directory.
-`Space e` toggles the explorer and `Space f f` searches for files there.
-Use `:pwd` to check the working directory and `:cd <folder>` to change it.
-Opening a file or passing multiple paths keeps the terminal's working directory.
-
-## Tree-sitter parsers
-
-Neovim can use bundled and previously installed parsers without a compiler.
-To enable automatic parser installs and updates, put a C compiler on `PATH`
-or set `CC` to its executable. On Windows, you can install
-[WinLibs GCC](https://github.com/brechtsanders/winlibs_mingw) with WinGet.
-
-```powershell
-winget install --id BrechtSanders.WinLibs.POSIX.UCRT -e
-```
-
-Open a new terminal, check `gcc --version`, then start Neovim.
-[treesitter.lua](_config--nvim/lua/plugins/treesitter.lua) will request the
-configured parsers, including Python.
+    # place the binary/executable in ~/.local/bin/
+    # or any other path that is in your PATH
+    mkdir -p ~/.local/bin
+    cp "$tmp"/fd-v10.5.2-x86_64-unknown-linux-gnu/fd ~/.local/bin/fd
+    chmod +x ~/.local/bin/fd
+    rm -rf "$tmp"
+    ```
 
 ## Coding assistance
 
@@ -63,10 +63,10 @@ in Neovim and restart after Mason finishes.
 ```
 
 [lsp.lua](_config--nvim/lua/plugins/lsp.lua) configures the language servers,
-Blink completion and smart pairing. Blink suggests symbols, paths and words
-from open buffers. Snippet suggestions are disabled. Documentation appears
-when you select a completion, and parameter hints appear during a function
-call when the server supports them.
+Blink completion and smart pairing.
+Blink suggests symbols, paths and words from open buffers.
+Snippet suggestions are disabled. Documentation appears when you select a completion,
+and parameter hints appear during a function call when the server supports them.
 
 | Filetype | Coding assistance | F8 or `:FormatFile` |
 | --- | --- | --- |
@@ -74,8 +74,8 @@ call when the server supports them.
 | Shell | Bash Language Server with ShellCheck diagnostics | shfmt via Bash Language Server |
 | DOS batch | Word and path completion, paired brackets and quotes | Built-in reindent |
 
-F8 formats the whole file on demand and falls back to reindent when no
-configured formatter is attached. Saving only applies the cleanup below.
+F8 formats the whole file on demand and falls back to reindent when no configured formatter is attached.
+Saving only applies the cleanup below.
 
 In Insert mode, use `Ctrl-Space` to open completion, `Ctrl-N` and `Ctrl-P`
 to move through suggestions, `Ctrl-Y` to accept and `Ctrl-K` to toggle
