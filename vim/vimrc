@@ -29,7 +29,7 @@ Plugin 'preservim/nerdtree'
 Plugin 'Vimjas/vim-python-pep8-indent'
 " Plugin 'https://gitee.com/tyloeng/vim-python-pep8-indent'
 Plugin 'tell-k/vim-autopep8'
-" Plugin 'https://gitee.com/tyloeng/dosbatch-indent'
+" Plugin 'https://gitee.com/jxsylar/vim-autopep8'
 
 "--- dos batch
 Plugin 'vim-scripts/dosbatch-indent'

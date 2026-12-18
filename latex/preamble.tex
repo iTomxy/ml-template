@@ -165,6 +165,7 @@
 % --- text
 \usepackage{soul} % \st: stridethrough text
 \usepackage{lipsum} % generate dummy text
+\usepackage{microtype} % fix exceeding \linewidth
 
 % --- table of content
 \usepackage{etoc}
@@ -201,6 +202,8 @@
 % - `\pageref': built-in
 \newcommand{\algref}[1]{Alg.~\ref{#1}}
 \newcommand{\Algref}[1]{Algorithm~\ref{#1}}
+\newcommand{\appref}[1]{App.~\ref{#1}}
+\newcommand{\Appref}[1]{Appendix~\ref{#1}}
 \newcommand{\eqnref}[1]{Eq.~\eqref{#1}}
 \newcommand{\Eqnref}[1]{Equation~\eqref{#1}}
 \newcommand{\figref}[1]{Fig.~\ref{#1}}
@@ -215,16 +218,17 @@
 % but you can't have real cross-reference cuz it is in another separate file,
 % use hand-craft style to mimic them.
 \newcommand{\fref}[1]{\textcolor{linkcolor}{#1}} % mod reference colour here to match \ref
-\newcommand{\falgref}[1]{(Alg.~\fref{#1})}
+\newcommand{\falgref}[1]{Alg.~\fref{#1}}
+\newcommand{\fappref}[1]{App.~\fref{#1}}
 \newcommand{\feqref}[1]{(\fref{#1})}
 \newcommand{\feqnref}[1]{Eq.~\feqref{#1}}
 \newcommand{\ffigref}[1]{Fig.~\fref{#1}}
-\newcommand{\fsecref}[1]{\S\fref{#1}}
-\newcommand{\ftabref}[1]{Tab.~\fref{#1}}
-\newcommand{\fpgref}[1]{p.~\fref{#1}} % page
-\newcommand{\fpgsref}[2]{pp.~\fref{#1}-\fref{#2}} % page range
 \newcommand{\flnref}[1]{l.~\fref{#1}} % line
 \newcommand{\flnsref}[2]{ll.~\fref{#1}-\fref{#2}} % line range
+\newcommand{\fpgref}[1]{p.~\fref{#1}} % page
+\newcommand{\fpgsref}[2]{pp.~\fref{#1}-\fref{#2}} % page range
+\newcommand{\fsecref}[1]{\S\fref{#1}}
+\newcommand{\ftabref}[1]{Tab.~\fref{#1}}
 \makeatletter
 \newcommand{\fcite}[1]{[\@fcite#1,\@nil]}
 \def\@fcite#1,#2\@nil{%
