@@ -31,6 +31,28 @@ Dependencies:
 - `fd`: for fast file finding (used in snacks explorer)
   - windows: `winget install --id sharkdp.fd -e`
 
+## Opening a folder
+
+Run `nvim <folder>` to use that folder as Neovim's working directory.
+`Space e` toggles the explorer and `Space f f` searches for files there.
+Use `:pwd` to check the working directory and `:cd <folder>` to change it.
+Opening a file or passing multiple paths keeps the terminal's working directory.
+
+## Tree-sitter parsers
+
+Neovim can use bundled and previously installed parsers without a compiler.
+To enable automatic parser installs and updates, put a C compiler on `PATH`
+or set `CC` to its executable. On Windows, you can install
+[WinLibs GCC](https://github.com/brechtsanders/winlibs_mingw) with WinGet.
+
+```powershell
+winget install --id BrechtSanders.WinLibs.POSIX.UCRT -e
+```
+
+Open a new terminal, check `gcc --version`, then start Neovim.
+[treesitter.lua](_config--nvim/lua/plugins/treesitter.lua) will request the
+configured parsers, including Python.
+
 ## Coding assistance
 
 On a new machine, let lazy.nvim install the plugins, then run this command

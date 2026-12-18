@@ -1,5 +1,6 @@
 @REM cmdrc.cmd
 @REM Similar to .bashrc for bash, let cmd.exe run these commands at starting.
+@REM Usage: place this file some where, e.g. under %USERPROFILE%, modify the `AutoRun' path in cmdrc.reg accordingly and run it.
 @echo off
 
 @REM Change code page to UTF-8
@@ -25,3 +26,4 @@ doskey mlrun=matlab -nodesktop -nosplash -r $*
 doskey psh=powershell.exe -ExecutionPolicy Bypass -File $*
 doskey python3=python $*
 doskey tb=tensorboard --bind_all --logdir $*
+@REM doskey vim=nvim $*

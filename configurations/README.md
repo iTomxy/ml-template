@@ -54,6 +54,16 @@ to bypass the policy setting.
 If a script is blocked, run
 `Unblock-File <THE_SCRIPT>.ps1`.
 
+# VS Code
+
+- [open-with-vscode.reg](open-with-vscode.reg): add to right-click menu.
+
+Configs:
+-
+
+Extensions:
+- Jupyter Notebook Utils: shortcuts for folding and expanding all cells (markdown titles)
+
 # References
 
 1. [Python 修改 pip 源为国内源](https://www.cnblogs.com/lsgxeva/p/12978981.html)

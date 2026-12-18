@@ -1,3 +1,14 @@
+-- Snacks opens the directory buffer first, then uses the working directory on reopen.
+vim.api.nvim_create_autocmd("BufEnter", {
+  once = true,
+  callback = function(event)
+    if vim.fn.argc() == 1 and vim.fn.isdirectory(event.file) == 1 then
+      vim.api.nvim_set_current_dir(event.file)
+    end
+  end,
+  desc = "Use a single directory argument as the working directory",
+})
+
 local function clean_before_save(event)
   local buf = event.buf
   local opts = vim.bo[buf]
