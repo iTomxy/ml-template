@@ -28,15 +28,7 @@ Dependencies:
   - windows: `winget install --id DEVCOM.JetBrainsMonoNerdFont -e`,
   and change the default font of terminal to "JetBrainsMono Nerd Font"
   (Ctrl + , -> Defaults -> Text -> Font).
-  - vscode connecting to linux:
-  Install the font with
-    ```shell
-    mkdir -p ~/.local/share/fonts
-    curl -fL https://github.com/ryanoasis/nerd-fonts/releases/latest/download/JetBrainsMono.tar.xz \
-      | tar -xJ -C ~/.local/share/fonts
-    fc-cache -f
-    ```
-    Then config VS Code: Ctrl+, -> terminal.integrated.fontFamily set to `JetBrainsMono Nerd Font`.
+  - linux:
 - `fd`: for fast file finding (used in snacks explorer)
   - windows: `winget install --id sharkdp.fd -e`
   - linux:

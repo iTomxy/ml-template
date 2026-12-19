@@ -32,5 +32,7 @@ map("n", "<C-t>", "<Cmd>tabnew<CR>", { desc = "New tab" })
 map("n", "<C-a>", "ggVG", { desc = "Select all" })
 map("i", "<C-a>", "<Esc>ggVG", { desc = "Select all" })
 
--- Paste from the system clipboard. Neovim handles paste indentation itself.
-map({ "n", "x" }, "<leader>p", '"+p', { desc = "Paste from clipboard" })
+-- System clipboard
+map("x", "<C-Insert>", '"+y', { desc = "Copy to clipboard" })
+map({ "n", "x" }, "<S-Insert>", '"+p', { desc = "Paste from clipboard" })
+map("i", "<S-Insert>", "<C-r><C-o>+", { desc = "Paste from clipboard" })
