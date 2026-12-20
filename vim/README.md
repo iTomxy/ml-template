@@ -99,10 +99,11 @@ is a separate list item so paths with spaces work.
 
 [autocmds.lua](_config--nvim/lua/config/autocmds.lua) registers a
 `BufWritePre` callback for ordinary text files. It removes trailing spaces
-and tabs and drops blank lines at the end, preserving blank lines inside the
-file. Neovim's `fixendofline` terminates the last line without adding a blank
-line. Project `.editorconfig` settings for `trim_trailing_whitespace` and
-`insert_final_newline` take precedence.
+and tabs, preserves internal blank lines, and leaves exactly one blank line
+after the last line of text. Empty files stay empty. Project `.editorconfig`
+settings take precedence. Set `trim_trailing_whitespace = false` to keep
+trailing spaces and tabs or `insert_final_newline = false` to omit the
+trailing blank line and final newline.
 
 # References
 

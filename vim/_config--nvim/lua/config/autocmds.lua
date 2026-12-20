@@ -23,10 +23,15 @@ local function clean_before_save(event)
     vim.cmd([[silent keepjumps keeppatterns %s/\s\+$//e]])
   end
 
-  -- Keep internal blank lines. 'fixendofline' supplies the final line ending.
-  local last = math.max(1, vim.fn.prevnonblank("$"))
-  if last < vim.api.nvim_buf_line_count(buf) then
-    vim.api.nvim_buf_set_lines(buf, last, -1, false, {})
+  -- 'fixendofline' terminates the last line. A visible blank line needs its own row.
+  local last = vim.fn.prevnonblank("$")
+  local count = vim.api.nvim_buf_line_count(buf)
+  if last > 0 and config.insert_final_newline == "false" then
+    if count > last then
+      vim.api.nvim_buf_set_lines(buf, last, -1, false, {})
+    end
+  elseif count ~= last + 1 or vim.fn.getline("$") ~= "" then
+    vim.api.nvim_buf_set_lines(buf, last, -1, false, { "" })
   end
   vim.fn.winrestview(view)
 end
@@ -34,5 +39,5 @@ end
 vim.api.nvim_create_autocmd("BufWritePre", {
   group = vim.api.nvim_create_augroup("CleanBeforeSave", { clear = true }),
   callback = clean_before_save,
-  desc = "Trim trailing whitespace and blank lines at EOF",
+  desc = "Trim trailing whitespace and keep one blank line at EOF",
 })
