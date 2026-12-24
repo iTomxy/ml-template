@@ -1,0 +1,68 @@
+{
+    "files.insertFinalNewline": true,
+    "files.trimFinalNewlines": true,
+    "files.trimTrailingWhitespace": true,
+    "editor.largeFileOptimizations": false,
+    "explorer.autoReveal": false,
+    "files.watcherExclude": {
+        "**/.cache/**": true,
+        "**/.tmp/**": true,
+        "miniconda3": true,
+        "videos_*/": true
+    },
+    "latex-workshop.latex.autoBuild.run": "never",
+    "latex-workshop.message.error.show"  : false,
+    "latex-workshop.message.warning.show": false,
+    "latex-workshop.view.pdf.viewer": "tab",
+    "latex-workshop.latex.clean.fileTypes": [
+        "*.aux",
+        "*.bbl",
+        "*.blg",
+        "*.idx",
+        "*.ind",
+        "*.lof",
+        "*.lot",
+        "*.out",
+        "*.toc",
+        "*.acn",
+        "*.acr",
+        "*.alg",
+        "*.glg",
+        "*.glo",
+        "*.gls",
+        "*.ist",
+        "*.fls",
+        "*.log",
+        "*.fdb_latexmk"
+    ],
+    "latex-workshop.latex.autoClean.run": "onFailed",
+    "latex-workshop.latex.recipe.default": "lastUsed",
+    "latex-workshop.bibtex-format.tab": "4 spaces",
+    "editor.foldingStrategy": "indentation",
+    "terminal.integrated.stickyScroll.enabled": false,
+    "terminal.integrated.suggest.enabled": false,
+    "chat.viewSessions.orientation": "stacked",
+    "claudeCode.preferredLocation": "sidebar",
+    "chat.tools.terminal.autoApprove": {
+        "/^git checkout --theirs \\.gitignore$/": {
+            "approve": true,
+            "matchCommandLine": true
+        }
+    },
+    "terminal.integrated.initialHint": false,
+    "python.terminal.activateEnvironment": false,
+    "[beancount]": {
+        "editor.quickSuggestions": {
+        "other": "off",
+        "comments": "off",
+        "strings": "off"
+        },
+        "editor.wordBasedSuggestions": "off"
+    },
+    "editor.accessibilitySupport": "off",
+    "settingsSync.ignoredExtensions": [
+        "openai.chatgpt",
+        "openai.codex-audio"
+    ],
+    "markdown-mermaid.interactiveEditing.enabled": true
+}

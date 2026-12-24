@@ -1,4 +1,4 @@
-Configurations of [vim](vimrc) and [neovim](_config--nvim/).
+Configurations of editors: [vim](vimrc), [neovim](_config--nvim/), [emacs](_emacs_d/), and [VS Code](settings.json).
 
 # Neovim
 
@@ -105,7 +105,14 @@ settings take precedence. Set `trim_trailing_whitespace = false` to keep
 trailing spaces and tabs or `insert_final_newline = false` to omit the
 trailing blank line and final newline.
 
+# VS Code
+
+`Ctrl + ,` to open configuration panel,
+or edit [settings.json](settings.json) manually at:
+  - windows: %APPDATA%\Code\User\settings.json
+
 # References
 
 1. [告别 VS Code！2026 版 NeoVim 配置全攻略：30分钟打造 AI 编程神器](https://juejin.cn/post/7594028166135529472)
 2. [ayamir/nvimdots](https://github.com/ayamir/nvimdots)
+3. [专业 Emacs 入门（四）：基本配置](https://zhuanlan.zhihu.com/p/432552171)
